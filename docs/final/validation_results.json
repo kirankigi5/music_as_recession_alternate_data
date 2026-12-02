@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "check_groups": 73,
+  "pages": {
+    "presentation.pdf": 16,
+    "report.pdf": 7
+  },
+  "report_pdf_links": 60,
+  "native_editable_text_boxes": 294,
+  "pdf_text_spans_within_page": 795,
+  "main_slides": 11,
+  "appendix_slides": 5,
+  "planned_seconds": 660,
+  "narration_words": 1258,
+  "links": {
+    "local_links": 213,
+    "markdown_anchors": 28,
+    "failures": [],
+    "external_urls": "Not exhaustively probed"
+  },
+  "numerical_suite": "Not run by this document checker; see validation.md for numerical test runs",
+  "visual_review": "Separate human/model review of rendered pages; not inferred by this script"
+}
