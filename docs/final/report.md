@@ -2,7 +2,7 @@
 
 **Final project report · NYU Predictive Analytics · Fall 2026 · Team 5**<br />
 Keefer Wu · Nathan Starkman · Kiran Reddy Bhumireddy<br />
-Prepared November 17, 2026 · Presentation planning date: December 3, 2026
+Updated December 2, 2026 · Presentation planning date: December 3, 2026
 
 ## 1. Research question and contribution
 
@@ -14,7 +14,7 @@ The contribution is an implemented, auditable comparison: source matching and co
 
 ### Prior work
 
-Harvey (1986) linked the yield-curve slope to future growth, and Estrella and Mishkin (1998) tested the spread in a recession Probit; Model A follows them. Zullow (1991) linked pessimism in song lyrics to later recessions. De Lucio and Palomeque (2023) study music preferences along the business cycle. Foramitti et al. (2025) describe stress and negativity in 1973–2023 Billboard lyrics; our OSF corpus comes from that study. Musthyala et al. (2024) use music features to predict Grammy winners. GoEmotions (Demszky et al., 2020) supplies the emotion labels. Those music studies are descriptive or contemporaneous; we test out-of-sample value beyond the spread.
+Harvey (1986) linked the yield-curve slope to future growth, and Estrella and Mishkin (1998) tested the spread in a recession Probit; Model A follows them. Zullow (1991) studied lyric pessimism and later macroeconomic outcomes. De Lucio and Palomeque (2023) study music preferences along the business cycle. Foramitti et al. (2025) describe stress and negativity in 1973–2023 Billboard lyrics; our OSF corpus comes from that study. Musthyala et al. (2024) use music features to predict Grammy winners. GoEmotions (Demszky et al., 2020) supplies the emotion labels. These papers motivate the study; our contribution is a paired chronological test of incremental value beyond the spread.
 
 ### Implemented architecture
 
@@ -37,7 +37,7 @@ The exploratory policy admits automatically screened records for coursework. It 
 | OSF historical lyrics | 19,096 selected candidates; 16,290 pass the exploratory automated screens and were scored in the historical inference run. |
 | SamLowe/roberta-base-go_emotions | Frozen RoBERTa classifier checkpoint `d75048347613a25d77de8cf6412eaae9fa7b26be`, trained on GoEmotions labels; it replaced the BERT model named in the pitch. This is a pretrained measurement model, not an additional observed recession dataset. |
 
-**Study period.** The pitch planned 1959–2023 (nine recessions). The music study covers 1973–2023, the OSF corpus window; extending back would add the 1960, 1969–70 and 1973–75 recessions. With 240 required training months, paired forecasts start in November 1993 and reach three recessions: 2001, 2007–09 and 2020.
+**Study period.** The pitch planned 1959–2023 (nine recessions). The OSF corpus covers 1973–2023; 1960 and 1969–70 lie outside it, but 1973–75 is covered. Training and feature-eligibility rules delay paired forecasts until November 1993, leaving three evaluated episodes (2001, 2007–09, 2020). Extending the corpus would not remove the 240-observation training requirement.
 
 Title/artist normalization and source selection reconcile lyric candidates to chart identities. Version qualifiers, featured credits, instrumentals and uncertain language create exclusion risks; automated matching is not recording verification. Kaggle, LYDIA and lyric APIs were investigated for recovery/audit purposes, but are not additional admitted lyric sources in the reported experiment.
 
@@ -154,6 +154,8 @@ This uncertainty is **conditional on fixed saved predictions and the selected fo
 **Provenance.** Historical scoring used NLP hash `614f862b…`; current `emotions.py` has hash `e5600454…`. An earlier local cache audit found **7,490 shared score vectors identical** and **8,800 songs without a current-hash rerun**. This final-deliverables work does not repeat that cache audit or run inference. Original predictions, configurations and historical manifests remain preserved; they are not rewritten to imply a current-code full rerun. External reviewer ridge, single-emotion, detrending and alternative-lag experiments remain unverified without supplied code/results.
 
 **Conclusion.** Under the declared exploratory design, music features have greater observed loss than paired A on each selected sample, and paired A/B both lose to the primary training-rate reference. The evidence supports no demonstrated incremental benefit from these six features here. It does not establish robust statistical degradation, an absence of economic information in music, or a causal account of the negative result. The contribution is the implemented comparison and its auditable limits. Further measurement validation would be more informative than adding experiments merely to improve scores.
+
+**Separate follow-up.** The [spread-change comparison](../yield_spread_followup.md) evaluates 629 economic forecast months (69 positives): Brier 0.094374 for spread-only versus 0.092382 with Δspread. Every reported block interval includes zero. This different-sample supplement does not replace the original 183-month music comparison or confirm the TA's intended interpretation.
 
 ### Reproduction levels
 

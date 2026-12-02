@@ -2,7 +2,7 @@
 
 ## Current state
 
-PR #2 is merged by commit `eef070620a6621a601287334345fa683a6b61194`, preserving Keefer's original commit and authorship. The integrated saved results and methods are authoritative. This final-deliverables branch adds a concise [report](report.md), [report PDF](report.pdf), [editable deck](presentation.pptx), [deck PDF](presentation.pdf), [slide source](slides.json) and [speaker notes](speaker_notes.md). It changes no experiment or statistical engine. Historical validation records remain intact.
+PR #2 is merged by commit `eef070620a6621a601287334345fa683a6b61194`, preserving Keefer's original commit and authorship. PR #5 is merged into main as `587a6ceb6333f1afd6fce2888668ad34934af298`; its [separate spread-change supplement](../yield_spread_followup.md) leaves the original music experiment and statistical engine unchanged. This final-deliverables branch contains the concise [report](report.md), [report PDF](report.pdf), [editable deck](presentation.pptx), [deck PDF](presentation.pdf), [slide source](slides.json) and [speaker notes](speaker_notes.md). Integrated saved results are authoritative; historical validation records remain intact.
 
 The main talk has **11 slides, planned for 11:00**. Five appendix slides have no scheduled narration. The supplied slot is December 3, 2026, **12:30**. The remaining 1:30 is a contingency buffer; do not promise that it covers Q&A until the course team confirms whether Q&A is inside the slot. Timing is a plan, not a measured rehearsal result.
 
@@ -31,17 +31,18 @@ The main talk has **11 slides, planned for 11:00**. Five appendix slides have no
 | Why no PCA, random split or extra model? | Six features were preselected for interpretation; PCA would change the question. Random splitting breaks chronology. New models/horizons would be separate declared experiments, not post-result repairs. |
 | Is overfitting established? | No. Primary windows have 46–61 positives / eight parameters = 5.75–7.625 events per parameter. Model B has 44 evaluated probabilities in [0.3,0.8), one recession. These diagnostics do not prove a cause. |
 | Are lyrics, permissions and scores fully validated? | No. Exploratory automated screens are not recording/language/release verification or rights clearance. Strict policy admits zero records. GoEmotions is unvalidated on these lyrics. The earlier 7,490 shared vectors match, but 8,800 songs lack a current-hash rerun. |
-| The pitch said 1959–2023 and nine recessions. Why 1973? | The OSF lyrics corpus covers 1973–2023, so 1959–1972 is outside this analysis. With the 240-month training minimum, paired forecasts start in November 1993 and reach three recessions. See [report Section 2](report.md#2-data-preparation-and-measurement). |
+| The pitch said 1959–2023 and nine recessions. Why 1973? | The OSF corpus excludes 1959–1972, but already covers 1973–75. The training minimum and feature-eligibility rules delay paired forecasts until November 1993, leaving three evaluated episodes. Extending the corpus does not remove the 240-observation minimum. See [report Section 2](report.md#2-data-preparation-and-measurement). |
 | The pitch said BERT. What model was used? | The pinned `SamLowe/roberta-base-go_emotions` checkpoint, a RoBERTa model trained on the GoEmotions labels. [Model config](../../config/music_model.json). |
 | Did you do the manual review of emotion scores from the pitch? | No. It was planned and not performed, so measurement failure and absence of signal cannot be told apart. |
 | What is the pitch's percent-improvement number? | 100 × (BS_A − BS_B) / BS_A is −33.0% (70%), −55.0% (75%) and −88.3% (80%). Negative means Model B is worse. |
+| Is the monthly spread-change follow-up complete? | Yes, as a separate 629-month economic comparison: Brier 0.094374 versus 0.092382, with all reported block intervals including zero. It does not replace the 183-month music experiment or confirm the TA's intended interpretation. [Follow-up](../yield_spread_followup.md). |
 | Did you verify reviewers' alternative experiments? | No. Ridge, single-emotion, detrending and alternate-lag claims still need code/results. They are not final-project findings. |
 
 ## Precise TA clarification
 
 “Our implementation already uses the **continuous GS10 minus TB3MS spread in percentage points** to estimate **P(USREC in month t+6 = 1)** with Probit; only the outcome is binary. When you suggested using the yield difference to find the probability, did you mean the spread's magnitude rather than a binary inversion indicator, a **change in the spread over time**, or a **different target**? If a change was intended, which definition and forecast timing should we use?”
 
-The first interpretation is already implemented. The other interpretations are possibilities to clarify, not accepted requirements or completed experiments. Do not change the target, horizon or predictor based on a guess.
+Continuous spread magnitude was already implemented. Month-to-month change has now been examined in the separately labeled PR #5 supplement, operationalizing the recalled feedback without claiming the TA confirmed that interpretation. A different target still needs clarification and a separately agreed design. Do not change the original target or horizon based on a guess.
 
 ## Requirements still to confirm
 

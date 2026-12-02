@@ -1,5 +1,9 @@
 # Final-deliverables validation
 
+The November authoring/pitch-alignment record below is preserved. The latest
+December 2 integration checks are appended at the end; `validation_results.json`
+records the current document-export check snapshot.
+
 Validated November 17, 2026 in an isolated worktree based on main's merge commit
 `eef070620a6621a601287334345fa683a6b61194`. PR #2 was merged with a merge commit
 guarded by expected head `c3c62b056f553c6e687a8299296c969fafa23f77`; both parents
@@ -96,3 +100,50 @@ Still to confirm: official date/time and Q&A allocation, submission deadline and
 upload destination, report/deck format or length rules, final speakers and team
 availability, presentation-machine behavior, and the TA's intended spread
 interpretation. No email was sent. No new experiment or inference was performed.
+
+## December 2, 2026 — review corrections and integration
+
+PR #5 was merged into main as `587a6ceb6333f1afd6fce2888668ad34934af298`,
+guarded by head `374f9deb1586337bf353d9a8e09fb30af5a01308`. Updated main
+was merged into the pitch-alignment branch without conflicts. README preserves
+both final-delivery navigation and the yield-spread follow-up. This prepares PR
+#6 for its existing target, PR #3's branch; PR #3 is not merged by this step.
+
+The report now separates corpus coverage (1973–2023, which includes 1973–75)
+from training/eligibility exclusions that delay paired forecasts until November
+1993. Prior-work wording acknowledges lagged associations without overstating
+novelty. The report and team handoff link the completed, separately labeled
+629-month spread-change supplement; they retain the original 183-month music
+experiment and the unconfirmed TA interpretation. The report is dated December
+2. Prepared narration remains 11:00 / 1,258 words, with no main-slide changes.
+
+Validation on the assembled tree:
+
+- Full integrated offline numerical suite: **228 passed in 10.19 seconds**,
+  **0 failures/errors/skips**, under Python 3.9.6. This includes the fresh
+  supplementary comparison performed by its reproduction test. The original
+  and supplementary model/statistical code, predictions and manifests are
+  byte-identical to main; no new experiment or NLP inference was run.
+- All **11 supplementary input/code/output hashes** match. Main has 130 files;
+  only README navigation and the earlier handoff banner differ among those
+  existing files. All protected original experiment assets are preserved.
+- Document checks: **73 grouped checks passed**, **213 local links and 28
+  Markdown anchors**, with no failures; external URLs were not exhaustively
+  probed. There are **7 report pages**, **16 PDF/PPTX slides**, **60 report
+  links**, **795 in-bounds PDF text spans** and **294 editable text boxes**.
+- Rebuilt report PDF, deck PDF/PPTX and build manifest using the separate pinned
+  export environment (Python 3.9.6; package versions/font hashes in the manifest).
+  Both report figures and speaker notes are unchanged. Reviewed report pages
+  1, 2, 6 and 7 plus appendix A5 visually: corrected wording and new follow-up
+  fit without clipping. Other report/deck pages retain their reviewed content.
+- The document checker does not run pytest; its status text now makes that
+  distinction explicit. The full numerical run above is separate evidence.
+- Working and staged diff whitespace checks passed. Scoped changes and original
+  workspace preservation were checked before publication. Nathan's and Keefer's
+  original commits/authorship remain in ancestry; no force push or branch deletion.
+
+The earlier limitations still apply: the PDF deck is a shared-vector-layout
+export rather than a native PowerPoint roundtrip; font/projection behavior and
+actual team timing need rehearsal. Q&A and official submission details remain
+unconfirmed. The inaccessible Musthyala/IEEE citation title is still unverified,
+and no manual lyric-emotion review is claimed. No email was sent.

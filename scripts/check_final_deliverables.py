@@ -183,7 +183,7 @@ def main(argv=None):
                   native_editable_text_boxes=native_text_boxes, pdf_text_spans_within_page=text_spans,
                   main_slides=11, appendix_slides=5, planned_seconds=660,
                   narration_words=sum(len(s["notes"].split()) for s in slides if s["seconds"]),
-                  links=links, numerical_suite="Not repeated: unchanged numerical/model/statistical files",
+                  links=links, numerical_suite="Not run by this document checker; see validation.md for numerical test runs",
                   visual_review="Separate human/model review of rendered pages; not inferred by this script")
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
