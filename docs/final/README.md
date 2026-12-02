@@ -23,6 +23,12 @@ figures add no fitting, experiment or statistical engine. PR #2 was merged as
 `eef070620a6621a601287334345fa683a6b61194`; historical validation records remain
 unchanged.
 
+December 2 update: [PR #5's spread-change follow-up](../yield_spread_followup.md)
+is now merged into main and included here for working evidence links. It is a
+separate 629-month economic comparison, not a replacement for the 183-month
+music experiment. The corrected study-period and prior-work explanations are
+in the report; the latest checks are appended to `validation.md`.
+
 ## Edit and rebuild
 
 Edit `report.md` for report prose and `slides.json` for slide text, notes and

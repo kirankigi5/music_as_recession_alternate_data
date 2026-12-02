@@ -1,0 +1,27 @@
+{
+  "label": "SUPPLEMENTARY - not part of the original experiment",
+  "reproduce": "python scripts/run_spread_change_comparison.py --out <fresh directory>",
+  "inputs_sha256": {
+    "data/processed/economic_monthly.csv": "fcda68b547e62cd8c1fd314401c9788d8613ee84ad466318bd0c1d70c173e62b",
+    "config/baseline.json": "ce5b1c12cfaa1e07a1fd0cf39ef1a1c743dd11888fc5e30e5d3a142d50536a96",
+    "reports/baseline_backtest/forecasts.csv": "7fa97b3b708b040bf58618c2e65f568f893fad2097684d168fe93e10e2043fa4"
+  },
+  "code_sha256": {
+    "src/music_recession/spread_change.py": "4b1b17016e58c5a3b9397681b0b0418854dc5ae32b17980e53d9d0ce42e4e81c",
+    "src/music_recession/baseline.py": "8dc72e2ad6be4b662598d8447ca1a2faa5da7600125c8299852267fb322c2b94",
+    "src/music_recession/backtest.py": "945e896d24aa8a852889e04a66db4e97f14e1f5463f89630a2a7df8cf28970e2",
+    "src/music_recession/inference.py": "9e4d8954cd3a55ca7c70e417667ba81e70e81958439f0c5e987fb47b214e1775",
+    "scripts/run_spread_change_comparison.py": "64d680ae1c82ad0d520624e9596095a454b41e4d686d70a112195f8c6971b5c9"
+  },
+  "software": {
+    "python": "3.11.9",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "statsmodels": "0.14.5"
+  },
+  "outputs_sha256": {
+    "predictions.csv": "9e40f34ec0a44364740fc95ccd182bdf3de7e34111924b0eea0c28dd3d78c3e3",
+    "calibration.csv": "ffb858d19bb438bce8b253f0e5b3f2449f09e3ef5d3c25680d60c1fa012e41f9",
+    "metrics.json": "c98d642ecf07c15c6ac8a9f0f1f169204d834699b6f562b50b0db3fe1370eefc"
+  }
+}
