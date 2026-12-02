@@ -69,8 +69,9 @@ def worked_examples(root):
 
 
 FIGURES = ('spread_vs_probability.png', 'refit_coefficients.png', 'probability_timeline.png')
-NOTE = ('Retrospective: final FRED values and NBER dates. Training uses only targets up to t-1; '
-        'the first fit trains on 1953-04 to 1973-03 (240 months).')
+NOTE = ('Retrospective: bundled final FRED values and NBER dates; historical availability is not reconstructed.\n'
+        'Predictor month t; assumed issuance on the 15th of t+1; target is single-month status in t+6.\n'
+        'Training targets end at t-1; the first fit uses 1953-04 to 1973-03 (240 months).')
 
 
 def draw(root, out):
@@ -138,12 +139,12 @@ def draw(root, out):
             label='Spread coefficient (β1)')
     ax.axhline(0, color=MUTED, lw=.8)
     ax.set(title='The model is re-estimated every month, so its coefficients drift',
-           xlabel='Forecast month', ylabel='Probit coefficient')
+           xlabel='Predictor month t (assumed issuance: 15th of t+1)', ylabel='Probit coefficient')
     ax.xaxis.set_major_locator(mdates.YearLocator(10))
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
     ax.legend(loc='lower right', fontsize=8.5, frameon=False)
-    save(fig, FIGURES[1], 'Each point is a fresh fit on all data available before that forecast month. '
-                          'A negative spread coefficient means a lower spread raises recession risk.')
+    save(fig, FIGURES[1], NOTE + '\nEach point uses its saved origin-specific fit; a negative spread coefficient '
+                          'means a lower spread raises predicted risk within that fit.')
 
     # 3. Saved probabilities over time against the binary outcome.
     fig, ax = new_figure((12, 4.6))
@@ -157,15 +158,15 @@ def draw(root, out):
     ax.plot(targets, [float(r['predicted_probability']) for r in ok], color=NONREC, lw=1.6,
             label='Predicted probability')
     ax.set(ylim=(0, 1), xlim=(targets[0], targets[-1]), ylabel='Recession probability',
-           xlabel='Month being forecast (6 months after the spread is observed)',
+           xlabel='Target month t+6 (assumed issuance: 15th of t+1)',
            title='Predicted recession probability vs. actual recessions, %s to %s' % (
                ok[0]['target_month'][:7], ok[-1]['target_month'][:7]))
     ax.yaxis.set_major_formatter(PercentFormatter(1))
     ax.xaxis.set_major_locator(mdates.YearLocator(5))
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
     ax.legend(loc='upper right', fontsize=8.5, frameon=False)
-    save(fig, FIGURES[2], NOTE + ' No forecast months are missing from 1973-10 to 2026-03; '
-                          'months from 2026-04 on have no outcome yet.')
+    save(fig, FIGURES[2], NOTE + '\nNo gaps in predictor months 1973-10 to 2026-03; later predictor months '
+                          'are outside the bundled target coverage.')
 
 
 def main(argv=None):
