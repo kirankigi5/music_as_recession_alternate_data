@@ -4,7 +4,9 @@
 
 | Deliverable | Editable source | Fixed-layout export |
 |---|---|---|
-| Concise final report | [report.md](report.md) | [report.pdf](report.pdf), 7 pages |
+| Detailed project report | [report.md](report.md) | [report.pdf](report.pdf), 9 pages |
+| Short research paper (IEEE) | [paper/team5_ieee_paper.tex](paper/team5_ieee_paper.tex) | Built by `scripts/package_deliverables.py`, 4 pages |
+| Submission README and data guide | [SUBMISSION_README.md](SUBMISSION_README.md), [DATA_README.md](DATA_README.md) | Copied into the submission folder |
 | Presentation | [presentation.pptx](presentation.pptx), [slides.json](slides.json) | [presentation.pdf](presentation.pdf), 16 slides |
 | Speaker notes and timing | [speaker_notes.md](speaker_notes.md); notes also embedded in PPTX | 11 main slides, planned 11:00 |
 | Rehearsal, likely questions and unsent email | [team_handoff.md](team_handoff.md) | Draft only; nothing sent |

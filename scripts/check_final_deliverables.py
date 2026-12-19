@@ -149,7 +149,8 @@ def main(argv=None):
     page_counts = {}
     text_spans = 0
     report_pdf_links = 0
-    for filename, expected in (("presentation.pdf", 16), ("report.pdf", 7)):
+    report_pdf_text = []
+    for filename, expected in (("presentation.pdf", 16), ("report.pdf", 9)):
         doc = fitz.open(bundle / filename)
         assert len(doc) == expected
         page_counts[filename] = len(doc)
@@ -167,9 +168,13 @@ def main(argv=None):
                         assert r.x0 >= -1 and r.y0 >= -1 and r.x1 <= page.rect.width + 1 and r.y1 <= page.rect.height + 1, (filename, i, span)
                         text_spans += 1
             if filename == "report.pdf":
-                assert ("Can Popular Music" if i == 0 else str(i + 1) + ". ") in text
+                report_pdf_text.append(text)
+                assert i or "Can Popular Music" in text
             checks += 1
     assert report_pdf_links >= 30
+    pdf_text = " ".join(" ".join(report_pdf_text).split())
+    for heading in re.findall(r"^## (.+)$", (SOURCE / "report.md").read_text(), re.M):
+        assert heading in pdf_text, heading
     note_text = (bundle / "speaker_notes.md").read_text()
     for s in slides:
         assert s["notes"] in note_text
