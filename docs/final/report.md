@@ -135,13 +135,44 @@ The next steps are ordered by how much each would change what we can claim. Any 
 
 ## 8. Yield spread check
 
-TA feedback on our pitch raised the question of how the spread enters the model. Both models use it as a continuous number and never as a 1/0 inversion flag, and the [spread notes](../yield_spread_followup.md) show three inverted months getting three different probabilities. As one extra test we compared spread only against spread plus its one month change (Δspread), refit monthly on the same 629 months from November 1973 to March 2026, which include 69 recession months across seven recessions, with no tuning.
+TA feedback on our pitch raised the question of how the spread enters the model. Both models use it as a continuous number and never as a 1/0 inversion flag. The three months below were all inverted, so a flag would score them the same, yet Model A trained on the full history gives each a different probability. The [spread notes](../yield_spread_followup.md) have the details.
 
-Δspread lowered the Brier score from 0.0944 to 0.0924 and was slightly better on every metric, but every interval includes zero and the HAC p-values are 0.41 to 0.46. Early warning months, when the economy was expanding at t and in recession at t+6, supply 56% of the net gain. Months already in recession at t supply 39%, because continuing recessions help the most and recoveries give most of that back. There is no reliable gain, and no basis for calling the change a leading or a coincident signal. This is a separate test on a different sample, and Model A and the 183 month music comparison are unchanged.
+| Predictor month t | Spread (pp) | P(recession at t+6) | Recession at t+6? |
+|---|---:|---:|---|
+| October 1973 | −0.43 | 39.4% | Yes |
+| December 2006 | −0.29 | 38.9% | No |
+| January 2023 | −1.01 | 47.2% | No |
+
+Across all 630 Model A forecasts, a more inverted curve goes with a higher predicted probability. The gray lines show the model at four points in time.
+
+![Yield spread and predicted recession probability for the 630 Model A forecasts](figures/spread_vs_probability.png)
+
+Those lines differ because the model is refit every month, so its coefficients drift as new data arrives.
+
+![Model A intercept and spread coefficient at each monthly refit](figures/refit_coefficients.png)
+
+Over time, the probability rises around each recession, but since 1990 it has peaked at only about 30% to 45% around them. The higher peak in 2023–24 was a false alarm.
+
+![Model A recession probability plotted at the target month, with recession months shaded](figures/yield_spread_timeline.png)
+
+As one extra test we compared spread only against spread plus its one month change (Δspread), refit monthly on the same 629 months from November 1973 to March 2026, which include 69 recession months across seven recessions, with no tuning.
+
+Δspread lowered the Brier score from 0.0944 to 0.0924 and was slightly better on every metric, but every interval includes zero and the HAC p-values are 0.41 to 0.46. The table splits the Brier difference (Δspread model minus spread only, so negative favors Δspread) by whether the economy was in recession at t and at t+6.
+
+| Economy at t → at t+6 | Months | Mean difference | Share of net gain |
+|---|---:|---:|---:|
+| Expansion → expansion | 522 | −0.0001 | 5% |
+| Expansion → recession (early warning) | 33 | −0.0213 | 56% |
+| Recession → recession | 36 | −0.0471 | 135% |
+| Recession → expansion (recovery) | 38 | +0.0318 | −96% |
+
+Early warning months, when the economy was expanding at t and in recession at t+6, supply 56% of the net gain. Months already in recession at t supply 39%, because continuing recessions help the most and recoveries give most of that back. There is no reliable gain, and no basis for calling the change a leading or a coincident signal. This is a separate test on a different sample, and Model A and the 183 month music comparison are unchanged.
 
 ## 9. Team contributions
 
-Based on the commit history, Kiran built the economic data preparation, Model A and its backtest, the lyric matching and audit pipeline, the MusicBrainz pilots, the emotion scoring runs and most of the project documentation. Keefer built the calendar block bootstrap, the HAC tests and average precision, and aligned and rewrote the final report. Nathan assembled the Billboard chart dataset and carried out the yield spread check and its figures.
+Based on the commit history, Kiran built the economic data preparation, Model A and its backtest, the lyric matching and audit pipeline, the MusicBrainz pilots, the emotion scoring runs and most of the project documentation. Keefer built the calendar block bootstrap, the HAC tests and average precision, and aligned and rewrote the final report.
+
+Nathan assembled the Billboard Hot 100 chart dataset and wrote the script that merges it. Nathan also carried out the yield spread check in Section 8, following up on the TA feedback. That work covered the worked examples, the three spread figures, the comparison of spread only against spread plus Δspread, its tests and the written spread notes.
 
 ## 10. Reproducing the results
 
