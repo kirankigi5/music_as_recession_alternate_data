@@ -6,7 +6,8 @@ Needs pandoc and latexmk on PATH. Run from the repository root:
     python scripts/package_deliverables.py --out ../Team5_Final_Deliverables \
         --presentation "path/to/Team 5 - Final Presentation.pdf"
 
-The report PDF is taken as committed in docs/final/report.pdf; rebuild it first with
+Only files tracked by git are copied into the code and data folders. The output
+folder must be outside the repository. The report PDF is taken as committed in docs/final/report.pdf; rebuild it first with
 scripts/build_final_deliverables.py if report.md changed.
 """
 from __future__ import annotations
@@ -106,36 +107,53 @@ def paper(out_dir, work):
     copy(FINAL / "paper" / "figures", out_dir / "latex_source" / "figures")
 
 
+def tracked(prefix=""):
+    """Tracked paths only, so private untracked or ignored files never leave the repository."""
+    args = ["git", "ls-files", "--cached", "-z"] + ([prefix] if prefix else [])
+    names = subprocess.check_output(args, cwd=ROOT).decode().split("\0")
+    return [name for name in names if name and (ROOT / name).is_file()]
+
+
 def source_code(dst):
-    names = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"],
-                                    cwd=ROOT).decode().split("\0")
-    for name in filter(None, names):
-        if (ROOT / name).is_file():
-            copy(ROOT / name, dst / name)
+    for name in tracked():
+        copy(ROOT / name, dst / name)
+
+
+def data(dst):
+    for folder, sources in DATA.items():
+        for source in sources:
+            names = tracked(source)
+            if not names:
+                raise SystemExit("not tracked by git: " + source)
+            for name in names:
+                if name == source:
+                    copy(ROOT / name, dst / folder / Path(name).name)
+                else:
+                    copy(ROOT / name, dst / folder / Path(name).relative_to(source))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="new folder; an existing one is refused")
-    parser.add_argument("--presentation", type=Path, help="final slides PDF to include")
+    parser.add_argument("--presentation", type=Path, required=True, help="final slides PDF to include")
     args = parser.parse_args(argv)
     out = args.out.resolve()
     if out.exists():
         parser.error("--out must not exist")
+    if out == ROOT or ROOT in out.parents:
+        parser.error("--out must be outside the repository")
+    if args.presentation.suffix.lower() != ".pdf" or not args.presentation.is_file():
+        parser.error("--presentation must be an existing PDF file")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         report_dir = out / "1_Detailed_Project_Report"
         copy(FINAL / "report.pdf", report_dir / "Team5_Detailed_Project_Report.pdf")
         report_docx(report_dir / "Team5_Detailed_Project_Report.docx", work)
         paper(out / "2_Short_Research_Paper", work)
-    for folder, sources in DATA.items():
-        for source in sources:
-            src = ROOT / source
-            copy(src, out / "3_Data" / folder / (src.name if len(sources) > 1 or src.is_file() else ""))
+    data(out / "3_Data")
     copy(FINAL / "DATA_README.md", out / "3_Data" / "README.md")
     source_code(out / "4_Source_Code" / "music_as_recession_alternate_data")
-    if args.presentation:
-        copy(args.presentation, out / "5_Presentation" / "Team5_Final_Presentation.pdf")
+    copy(args.presentation, out / "5_Presentation" / "Team5_Final_Presentation.pdf")
     copy(FINAL / "SUBMISSION_README.md", out / "README.md")
     print("Wrote", out)
 

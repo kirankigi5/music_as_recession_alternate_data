@@ -163,3 +163,13 @@ The report became the detailed project report, with new sections on approaches t
 
 - Document checker: passed, with the report PDF at 9 pages. The IEEE paper compiles with latexmk and pdflatex to 4 pages with no warnings.
 - README steps 1 to 7 were run as written in a fresh Python 3.9.6 environment on a copy of the packaged source folder: 228 tests passed, the economic table rebuilt byte identical, the Model A backtest gave Brier 0.094921, the paired inference output was byte identical, ten figures rebuilt and the spread check gave 0.094374 and 0.092382.
+
+## December 21, 2026 review fixes (PR #7)
+
+Changes made in response to Kiran's review of `3a8a138`:
+
+- Report Section 2 and paper Section III no longer say the 2,309 shortened credit songs failed for that reason alone. They are described as needing recording review, most with no other flag, and the coverage gain from admitting them is stated as hypothetical. The archive's flag table (`COMPLETE_RESEARCH_REPORT.md` §4.6) shows at least 19 of them also carry a version flag. The exact 2,237 / 72 split comes from a screening file that is not in the repository, so it is not quoted.
+- Overfitting and changing coverage are presented as possible explanations. The text now separates the 46 to 61 training recession months from the three recessions in the evaluation window. The 2023–24 gain is the largest, not the only, period where Model B had lower loss: by target year, B also had lower mean loss in 2000 (−0.011) and 2007 (−0.051), recomputed from the saved primary predictions. The conclusion is stated as no observed benefit, with the 6 month interval excluding zero and the 12 and 24 month intervals including it.
+- `SUBMISSION_README.md` now separates Part A (checking saved results) from Part B (rerunning lyric scoring), lists the private and external inputs, and runs `music_preparation` before `audit_osf_evidence.py --mapping`. `DATA_README.md` gives the Billboard archive range (August 4, 1958 to October 10, 2026) separately from the music sample (1973 to 2023).
+- `scripts/package_deliverables.py` copies only `git ls-files --cached` paths for both code and data, refuses an output folder inside the repository, and requires an existing slides PDF. Tested with planted untracked files, which were excluded, and the packaged code folder matched the tracked file list exactly.
+- Rebuilt: report PDF (9 pages), paper PDF (4 pages, no LaTeX warnings), build manifest and `validation_results.json` (checker passed, 75 groups). 228 tests passed.

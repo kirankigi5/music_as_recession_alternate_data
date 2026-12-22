@@ -6,9 +6,9 @@ Team 5, NYU Predictive Analytics, Fall 2026. Every file here is also inside `4_S
 
 These are the inputs the pipeline starts from.
 
-`billboard_hot100_all.csv` [`billboard_hot100_all.csv`]. Every weekly Billboard Hot 100 chart from August 1958 to 2023, 355,787 rows, from the [billboard-hot-100 archive](https://github.com/mhollingshead/billboard-hot-100). Columns are `date, song, artist, this_week, last_week, peak_position, weeks_on_chart`. The study uses 1973 to 2023, which contains 21,542 distinct songs.
+`billboard_hot100_all.csv` [`billboard_hot100_all.csv`]. Every weekly Billboard Hot 100 chart from August 4, 1958 to October 10, 2026, 355,787 rows, from the [billboard-hot-100 archive](https://github.com/mhollingshead/billboard-hot-100). Columns are `date, song, artist, this_week, last_week, peak_position, weeks_on_chart`. The archive runs past the study period. The music sample uses only charts from January 1973 to December 2023, which contain 21,542 distinct songs, because the lyrics corpus covers those years.
 
-`fredgraph.csv` [`fredgraph.csv`]. Monthly FRED export with `USREC`, `GS10` and `TB3MS`. USREC starts in 1854; the yields start in 1953.
+`fredgraph.csv` [`fredgraph.csv`]. Monthly FRED export with `USREC`, `GS10` and `TB3MS`, ending September 2026. USREC starts in 1854 and the yields start in 1953.
 
 `GS10.csv` [`GS10.csv`]. A second FRED download of GS10, used only to check that the yields in `fredgraph.csv` match.
 
