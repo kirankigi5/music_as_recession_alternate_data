@@ -11,6 +11,7 @@ import csv
 import hashlib
 import html
 import json
+import shutil
 import statistics
 import xml.etree.ElementTree as ET
 from importlib.metadata import version
@@ -441,6 +442,8 @@ def main(argv=None):
     with fitz.open(args.out/"presentation.pdf") as doc:
         for page,rect,name in [(6,(25,185,930,440),"primary_benchmarks"),(8,(25,182,925,432),"primary_uncertainty")]:
             doc[page].get_pixmap(matrix=fitz.Matrix(2,2),clip=fitz.Rect(rect)).save(args.out/"figures"/(name+".png"))
+    for name in ("probability_timeline","spread_vs_probability","refit_coefficients","yield_spread_timeline"):
+        shutil.copy(SOURCE/"figures"/(name+".png"),args.out/"figures")
     report_pdf((SOURCE/"report.md").read_text(),args.out)
     manifest=dict(source_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (SOURCE/"slides.json",SOURCE/"report.md",Path(__file__))},
                   evidence_sha256=facts["source_sha256"],fonts=fonts,

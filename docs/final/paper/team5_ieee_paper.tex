@@ -1,0 +1,189 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Can Popular Music Predict U.S. Recessions?\\
+A Paired Test of Lyric Emotions Against the Yield Curve}
+
+\author{
+\IEEEauthorblockN{Keefer Wu}
+\IEEEauthorblockA{Courant Institute\\New York University\\New York, NY, USA}
+\and
+\IEEEauthorblockN{Nathan Starkman}
+\IEEEauthorblockA{Courant Institute\\New York University\\New York, NY, USA}
+\and
+\IEEEauthorblockN{Kiran Reddy Bhumireddy}
+\IEEEauthorblockA{Courant Institute\\New York University\\New York, NY, USA}
+}
+
+\maketitle
+
+\begin{abstract}
+We test whether emotions in popular song lyrics, weighted by chart position, improve six month ahead U.S. recession forecasts beyond the Treasury yield spread. We scored 16,290 Billboard Hot 100 songs from 1973 to 2023 with a RoBERTa GoEmotions classifier, built six monthly emotion features, and compared a spread only Probit with the same Probit plus those features. Both models were refit every month on identical training rows and scored on the same 183 forecast dates. Adding the lyrics raised the Brier score from 0.090 to 0.120 and lowered ROC-AUC from 0.646 to 0.431. With calendar block resampling the 95\% interval excludes zero for 6 month blocks and includes it for 12 and 24 month blocks, so we report no observed benefit. Most of Model B's extra error came from a confident false alarm in 1999 and a missed recession in 2001. We discuss possible explanations, including overfitting with 46 to 61 recession months in each training window, lyric coverage that changes over time, and an emotion model never validated on lyrics. Only three recessions fall in the evaluation window, which limits any conclusion.
+\end{abstract}
+
+\begin{IEEEkeywords}
+recession forecasting, yield curve, alternative data, sentiment analysis, Probit, music lyrics
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+The spread between long and short Treasury yields is one of the most reliable single predictors of U.S. recessions. Popular music is a very different kind of signal. Songs that reach the Billboard Hot 100 are chosen by millions of listeners, and their lyrics might reflect a shared mood that shifts before spending and output do. If that mood carries information the bond market has not already priced, a model that adds it to the yield spread should forecast better.
+
+We test that claim directly. Model A is a Probit on the 10 year minus 3 month spread. Model B adds six monthly lyric emotions. The two models share every training row, every forecast date and every label, so any difference in accuracy comes from the music. The timing rules, coverage thresholds and emotion set were all fixed before any forecast was scored.
+
+The lyrics did not help. This paper reports that result, measures how certain it is, and examines possible reasons the test came out null. Those reasons apply to most attempts to forecast a rare event from a new data source.
+
+\section{Literature Review}
+
+Harvey \cite{harvey1986} linked the slope of the term structure to future consumption growth, and Estrella and Mishkin \cite{estrella1998} showed that the spread predicts recessions in a Probit model at horizons of several quarters. Our Model A follows their design.
+
+Work on music and the economy is thinner. Zullow \cite{zullow1991} found that pessimistic rumination in popular songs and newsmagazines preceded declines in consumer optimism and spending. De Lucio and Palomeque \cite{delucio2023} showed that music preferences shift over the business cycle in ways consistent with emotional self regulation. Foramitti et al. \cite{foramitti2025} measured long run rises in stress and negativity in Billboard lyrics from 1973 to 2023 and found that societal crises interrupt those trends. Their lyrics corpus is the one we use.
+
+For measurement we rely on GoEmotions \cite{demszky2020}, a set of 58,000 Reddit comments labeled with 27 emotions, through a public RoBERTa checkpoint fine tuned on those labels \cite{samlowe}. None of the studies above asks whether lyric emotion adds forecasting value once the yield curve is already in the model, under out of sample conditions. That is the gap this paper addresses.
+
+\section{Datasets}
+
+\textit{Economic data.} Monthly GS10, TB3MS and USREC series come from FRED \cite{fred}. The spread is GS10 minus TB3MS in percentage points, and the label is the NBER recession indicator. The processed table holds 876 months from April 1953 to March 2026.
+
+\textit{Charts.} Every weekly Billboard Hot 100 chart from 1973 to 2023 \cite{billboard} defines the music universe, which contains 21,542 distinct songs. The universe is set by the charts and not by lyric availability, so a song without lyrics still counts against coverage.
+
+\textit{Lyrics.} The OSF corpus of Foramitti et al. \cite{foramitti2025,osf} records weekly chart dates and ranks, which lets each lyric be tied to a chart slot. Matching by title and artist found 19,096 candidates. Of those, 18,689 were consistently English and 16,290 passed every automated screen, together carrying 78\% of all chart weight. The remaining 2,806 were flagged. For 2,309 of them the upstream lyrics lookup had queried a shortened artist credit, usually by dropping a featured artist, so the matched recording needs review. For most of these songs it was the only flag. Our strict evidence policy, which required documented rights and a confirmed recording for every lyric, admitted no songs, so the experiment runs under a separately labeled exploratory policy for coursework.
+
+\textit{Coverage.} A month's coverage is the share of its chart weight with scored lyrics. Median coverage was 92\% in the 1980s and fell to 71\% in the 2000s, 66\% in the 2010s and 61\% in 2020--2023 (Fig.~\ref{fig:coverage}). If the flagged songs passed review and were admitted, the 2000s and 2010s could rise to about 92\%, which suggests that much of the decline comes from matching. That gain remains hypothetical until the review is done.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{coverage_by_decade.png}
+\caption{Median monthly lyric coverage by decade (left) and months passing the 70\% coverage rule (right).}
+\label{fig:coverage}
+\end{figure}
+
+\section{Methodology}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{probability_timeline.png}
+\caption{Model A and Model B recession probabilities plotted at the target month. Shading marks recession months present in the sample. Breaks are months that failed the coverage rule.}
+\label{fig:timeline}
+\end{figure*}
+
+
+\subsection{Emotion features}
+Each song was scored once in chunks of at most 480 tokens, with sigmoid outputs pooled by token count. We kept six of the 27 emotions, chosen before any modeling: joy, sadness, fear, anger, nervousness and optimism. Each weekly chart appearance receives weight $101-\text{rank}$. The monthly feature for an emotion is its weighted mean over scored appearances. Songs without usable lyrics lower coverage and are never assigned zero emotion. The six features stay separate, with no PCA and no search over feature sets.
+
+\subsection{Models}
+With $s_t$ the spread and $E_t$ the vector of six emotion means in month $t$,
+\begin{align}
+\text{A:}\quad & P(y_{t+6}=1) = \Phi(\beta_0 + \beta_1 s_t),\\
+\text{B:}\quad & P(y_{t+6}=1) = \Phi(\beta_0 + \beta_1 s_t + \gamma^{\top} E_t),
+\end{align}
+where $y_{t+6}$ is the recession indicator six calendar months after $t$ and $\Phi$ is the standard normal CDF. Model A has two parameters and Model B has eight. Both are unregularized maximum likelihood fits, and Model B standardizes the emotions using training rows only.
+
+\subsection{Forecast protocol}
+At each evaluation month $t$ both models are refit on one shared list of training rows from January 1973 whose targets fall at or before $t-1$, with at least 240 rows required. The forecast is assumed to be issued on the 15th of month $t+1$. The target is the status of the single month $t+6$, which differs from asking whether a recession begins within six months. Because the data are final revised values and NBER dates were announced after the fact, the test is pseudo out of sample.
+
+\subsection{Sample selection}
+A month enters the sample only if its coverage passes a threshold chosen before any forecast was scored. At 90\% only 130 months qualified and no forecast was possible, and at 85\% there were still none. We set 70\% as the primary threshold, with 75\% and 80\% as sensitivity checks. The primary sample yields 183 paired forecasts from November 1993 to December 2023, containing 15 recession months from three episodes: 2001, 2008--2009 and 2020.
+
+\subsection{Evaluation}
+The primary score is the Brier score. We also report ROC-AUC and average precision. Two references were scored on the same dates: the training recession rate with no predictors, and Model A trained on all history from 1953. Uncertainty in the Brier difference uses a circular calendar block bootstrap with 6, 12 and 24 month blocks and 10,000 draws, along with approximate HAC tests at lags of 5, 12 and 24 months.
+
+\section{Experimental Results}
+
+\subsection{Accuracy}
+Table~\ref{tab:results} gives the paired results. Model B was worse on every sample and every metric. On the primary sample its Brier score was 0.1202 against 0.0904 for Model A, which is 33\% more error, and its ROC-AUC of 0.431 is below that of a random ranking. The 75\% and 80\% samples are subsets of the primary dates with fewer recessions, so they repeat the same evidence and do not confirm it independently.
+
+\begin{table}[t]
+\caption{Paired Results on the Three Coverage Samples}
+\label{tab:results}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Sample & $n$ / rec. & Brier A & Brier B & AUC A & AUC B \\
+\midrule
+70\% & 183 / 15 & 0.0904 & 0.1202 & 0.646 & 0.431 \\
+75\% & 102 / 9 & 0.0740 & 0.1146 & 0.872 & 0.542 \\
+80\% & 45 / 4 & 0.0640 & 0.1206 & 0.988 & 0.701 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both reference forecasts beat paired Model A on the primary dates (Fig.~\ref{fig:bench}). The training recession rate scored 0.0830 and full history Model A scored 0.0848. On this window the paired spread model does worse than the base rate, which leaves little room for any added feature to show value.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{primary_benchmarks.png}
+\caption{Brier scores on the 183 primary forecast dates. Lower is better.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{Error analysis}
+Model B was more accurate than Model A in 97 of 183 months and still lost, because its errors were large and fell on the months that matter. Its extra error averaged 0.171 per month on the 15 recession months and 0.017 on the other 168. Target months in 1999 and 2001 account for 79\% of its net extra error (Fig.~\ref{fig:timeline}). For June 1999 it gave a 76\% recession probability against 30\% for Model A, and no recession followed. For May 2001, inside a recession, it gave 16\% against 43\%. Model B had lower average loss in a few periods, including target months in 2000 and 2007. Its largest gain came in 2023--2024, when it pulled Model A's false alarm from above 50\% down to about 20\%. That correction leans on anger, which has a correlation of 0.76 with the calendar year, so it may be a time trend more than a reading of the economy.
+
+\subsection{Uncertainty}
+Resampling months as if they were independent gives a 95\% interval of [0.015, 0.046] for the Brier difference. Neighboring forecasts share nearly all their training data and recessions persist, so errors cluster in time. Calendar block intervals are wider: [0.003, 0.059], [$-$0.001, 0.061] and [$-$0.004, 0.058] for 6, 12 and 24 month blocks (Fig.~\ref{fig:unc}). Approximate HAC p-values are 0.040, 0.060 and 0.048. Whether the gap passes the 0.05 level depends on a setting with no principled choice, and these intervals ignore uncertainty from refitting, matching and emotion scoring. We read the evidence as no observed benefit from the music.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{primary_uncertainty.png}
+\caption{Mean Brier difference, B minus A, with 95\% calendar block bootstrap intervals.}
+\label{fig:unc}
+\end{figure}
+
+\subsection{Supplementary spread test}
+As a separate check we compared the spread alone with the spread plus its one month change on 629 months from 1973 to 2026, covering seven recessions. The change lowered the Brier score from 0.0944 to 0.0924, but every interval included zero and HAC p-values were 0.41 to 0.46.
+
+\section{Conclusion}
+
+Lyric emotions did not improve on the yield curve in this test. We cannot isolate the cause, but several explanations are plausible. Overfitting is one. The training windows held 46 to 61 recession months from the recessions of 1973 to 1991, or 5.75 to 7.6 per parameter, and Model B placed probabilities between 30\% and 80\% on 44 months of which one was a recession. Changing coverage is another. Songs with shortened artist credits were held back for review just as featured artists became common after 2000, so the songs we could score changed over time, and a feature can track that change as easily as it tracks mood. Only three recessions fall in the evaluation window, which limits how firmly the test can show anything in either direction. The emotion model was trained on Reddit comments and never checked against human judgments of lyrics, which leaves a measurement failure and a true absence of signal indistinguishable.
+
+Fixing the timing rules, thresholds and features before scoring rules out tuning as an explanation for the result, and every saved metric and interval reproduces from the bundled predictions.
+
+\section{Future Work}
+
+The most valuable next step is reviewing the 2,309 songs with shortened artist credits. If they pass review, 2000s and 2010s coverage could rise to about 92\%, the number of forecasts could roughly double and the full 2008--2009 recession could enter the test. A hand check of emotion scores on 100 to 200 lyrics would separate a measurement problem from a missing signal. Replacing the six emotions with one sentiment index declared in advance would cut Model B to three parameters and give more than 15 recession months per parameter. Lagged emotions and month to month changes should be tested, since mood may lead or trail the economy. A 12 month horizon and lyrics reaching back toward 1959 would add recessions to learn from. Any such variant should be declared before its results are seen.
+
+\begin{thebibliography}{9}
+
+\bibitem{harvey1986}
+C.~R. Harvey, ``Recovering expectations of consumption growth from an equilibrium model of the term structure of interest rates,'' Ph.D. dissertation, Univ. Chicago, Chicago, IL, USA, 1986.
+
+\bibitem{estrella1998}
+A.~Estrella and F.~S. Mishkin, ``Predicting U.S. recessions: Financial variables as leading indicators,'' \textit{Rev. Econ. Stat.}, vol.~80, no.~1, pp.~45--61, 1998.
+
+\bibitem{zullow1991}
+H.~M. Zullow, ``Pessimistic rumination in popular songs and newsmagazines predict economic recession via decreased consumer optimism and spending,'' \textit{J. Econ. Psychol.}, vol.~12, no.~3, pp.~501--526, 1991.
+
+\bibitem{delucio2023}
+J.~de~Lucio and M.~Palomeque, ``Music preferences as an instrument of emotional self-regulation along the business cycle,'' \textit{J. Cult. Econ.}, vol.~47, no.~2, pp.~181--204, 2023.
+
+\bibitem{foramitti2025}
+M.~Foramitti, U.~M. Nater, C.~Lamm, and M.~Martins, ``Societal crises disrupt long-term increases in stress, negativity, and simplicity in US Billboard song lyrics from 1973 to 2023,'' \textit{Sci. Rep.}, vol.~15, 2025.
+
+\bibitem{osf}
+Open Science Framework, project 2k7ut, lyrics data accompanying \cite{foramitti2025}. [Online]. Available: \url{https://osf.io/2k7ut/}
+
+\bibitem{demszky2020}
+D.~Demszky \textit{et al.}, ``GoEmotions: A dataset of fine-grained emotions,'' in \textit{Proc. ACL}, 2020, pp.~4040--4054.
+
+\bibitem{samlowe}
+S.~Lowe, ``roberta-base-go\_emotions,'' Hugging Face model card. [Online]. Available: \url{https://huggingface.co/SamLowe/roberta-base-go_emotions}
+
+\bibitem{fred}
+Federal Reserve Bank of St. Louis, ``FRED economic data: GS10, TB3MS and USREC.'' [Online]. Available: \url{https://fred.stlouisfed.org}
+
+\bibitem{billboard}
+M.~Hollingshead, ``billboard-hot-100,'' GitHub repository of weekly Hot 100 charts. [Online]. Available: \url{https://github.com/mhollingshead/billboard-hot-100}
+
+\end{thebibliography}
+
+\end{document}
